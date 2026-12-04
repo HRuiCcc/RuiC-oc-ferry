@@ -6,6 +6,12 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { activityText } = require('./activity.cjs');
 
+// 2026-12-04 本机取证（Windows 11 22631 + GTX 1080 + Electron 44）：GPU 进程
+// 连环崩溃（exit_code=5），主进程以 "GPU process isn't usable. Goodbye." 致命
+// 退出，应用无法常驻。托盘面板不需要 GPU 加速，禁用后走软件渲染即可稳定运行；
+// 对 GPU 正常的机器仅损失面板渲染性能，不影响后台服务。
+app.commandLine.appendSwitch('disable-gpu');
+
 // Electron 只管窗口、托盘和后台服务的生命周期；真正的逻辑全在 fork 出来的
 // src/main.js 里，这样同一个核心既能被桌面端驱动，也能 `npm start` 单跑。
 app.setName('OC Ferry');
